@@ -1,219 +1,102 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FMR Tic Tac Toe</title>
+<meta name="theme-color" content="#090909">
+<title>FMR GAME 2.0</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #090909;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 25px 15px;
-}
-h1 { color: #e6bd54; font-size: 42px; margin: 15px 0 3px; }
-.sub { color: #aaa; letter-spacing: 3px; font-size: 12px; }
-h2 { margin-top: 35px; }
-button {
-  cursor: pointer;
-  border: 1px solid #bd963e;
-  background: #1b1b1b;
-  color: #eac45e;
-  border-radius: 12px;
-  padding: 14px;
-  font-size: 16px;
-  font-weight: bold;
-}
-.modes { display: flex; gap: 8px; margin: 22px 0; }
-.modes button { flex: 1; padding: 12px 3px; }
-button.selected { background: #bd963e; color: #090909; }
-#board {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-  max-width: 340px;
-  margin: 25px auto;
-}
-.cell {
-  aspect-ratio: 1;
-  font-size: 48px;
-  background: #191919;
-  border: 1px solid #9b7833;
-  border-radius: 15px;
-}
-.cell:disabled { opacity: 1; }
-#status { color: #eac45e; min-height: 25px; }
-.stats { color: #aaa; margin: 20px; }
-.action { margin: 6px; }
-footer { margin-top: 35px; color: #888; font-size: 11px; }
+:root{--gold:#e8bd58;--gold2:#9d7428;--bg:#080909;--panel:#141515;--muted:#a6a6a6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#292317 0,#10100e 35%,var(--bg) 75%);color:#fff;font-family:Arial,sans-serif;text-align:center;padding:18px 14px 30px}
+#loading{position:fixed;inset:0;background:#080909;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .25s}
+#loading h1{font-size:42px;letter-spacing:7px;color:var(--gold);margin:0 0 12px;text-shadow:0 0 22px #b98a2e}
+.loader{width:145px;height:4px;background:#29251c;border-radius:9px;overflow:hidden}
+.loader:after{content:"";display:block;height:100%;width:40%;background:var(--gold);animation:load .65s ease-in-out infinite alternate}
+@keyframes load{from{transform:translateX(0)}to{transform:translateX(220%)}}
+.app{max-width:480px;margin:auto;border:2px solid var(--gold2);border-radius:25px;padding:20px 15px 17px;background:linear-gradient(145deg,#171715,#090a0a 65%);box-shadow:0 0 0 4px #17140e,0 15px 45px #000, inset 0 0 22px #c99b2b16}
+h1{color:var(--gold);font-size:44px;letter-spacing:6px;margin:3px 0 0;text-shadow:0 3px 0 #5c4218,0 0 20px #c99b2b55}
+.sub{font-size:11px;letter-spacing:4px;color:#aaa;margin:2px 0 18px}
+h2{font-size:14px;letter-spacing:2px;color:#ddd;margin:16px 0 9px}
+select,button{font:inherit}
+select{width:100%;padding:12px;background:#1b1b19;color:var(--gold);border:1px solid var(--gold2);border-radius:11px;outline:none}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1;min-width:0}
+button{cursor:pointer;border:1px solid var(--gold2);background:linear-gradient(145deg,#24231f,#111);color:var(--gold);border-radius:11px;padding:12px 8px;font-weight:700;box-shadow:0 4px 0 #080808;transition:transform .12s,filter .12s}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #080808}
+button.selected{background:linear-gradient(145deg,#f2d47c,#b9872d);color:#111;border-color:#ffe6a0}
+button:disabled{opacity:.55;cursor:default}
+.modes{display:flex;gap:7px;margin:8px 0}
+.modes button{flex:1;font-size:12px}
+#status{color:var(--gold);min-height:24px;margin:14px 0 4px;font-weight:bold}
+.board-wrap{perspective:900px;margin:8px auto 18px;max-width:350px}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px;border:2px solid #b58a37;border-radius:20px;background:linear-gradient(145deg,#28251c,#0d0e0e);transform:rotateX(5deg);box-shadow:0 13px 0 #090909,0 18px 25px #000, inset 0 0 18px #e6bd5420}
+.cell{aspect-ratio:1;font-size:clamp(42px,12vw,62px);border-radius:14px;background:linear-gradient(145deg,#282a29,#101111);border:1px solid #9d772f;box-shadow:inset 0 3px 8px #fff1,0 5px 0 #050505;display:flex;align-items:center;justify-content:center;text-shadow:0 3px 12px #e8bd5866}
+.cell.x{color:#f4d47b}.cell.o{color:#fff}
+#stats{font-size:12px;color:#bbb;margin:14px 0}
+.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.actions button{min-width:125px}
+footer{font-size:10px;letter-spacing:2px;color:#888;margin-top:20px}
+.hidden{display:none!important}
+.note{font-size:11px;color:#8f8f8f;margin:7px 0}
+@media(max-width:360px){body{padding:10px 8px}.app{padding:16px 10px}.modes{gap:5px}.modes button{font-size:11px;padding:11px 3px}}
 </style>
 </head>
 <body>
-
-<h1>FMR</h1>
-<div class="sub">TIC TAC TOE</div>
-
-<h2>SELECT DIFFICULTY</h2>
-<div class="modes">
-  <button onclick="setMode('easy',this)">EASY</button>
-  <button class="selected" onclick="setMode('medium',this)">MEDIUM</button>
-  <button onclick="setMode('hard',this)">HARD</button>
+<div id="loading"><h1>FMR</h1><div class="sub">GAME 2.0</div><div class="loader"></div></div>
+<main class="app">
+<h1>FMR</h1><div class="sub">GAME 2.0 · TIC TAC TOE</div>
+<h2 id="countryLabel">CHOOSE YOUR COUNTRY</h2>
+<select id="country" aria-label="Choose your country">
+<option value="UZ">🇺🇿 Uzbekistan</option><option value="RU">🇷🇺 Russia</option><option value="US">🇺🇸 United States</option>
+<option value="GB">🇬🇧 United Kingdom</option><option value="ES">🇪🇸 Spain</option><option value="BR">🇧🇷 Brazil</option>
+<option value="FR">🇫🇷 France</option><option value="DE">🇩🇪 Germany</option><option value="PT">🇵🇹 Portugal</option>
+<option value="TR">🇹🇷 Türkiye</option><option value="IT">🇮🇹 Italy</option><option value="AR">🇦🇷 Argentina</option>
+<option value="SA">🇸🇦 Saudi Arabia</option><option value="JP">🇯🇵 Japan</option><option value="KR">🇰🇷 South Korea</option>
+<option value="IN">🇮🇳 India</option><option value="KZ">🇰🇿 Kazakhstan</option><option value="NL">🇳🇱 Netherlands</option>
+<option value="OTHER">🌍 Other</option></select>
+<h2 id="languageLabel">LANGUAGE</h2>
+<select id="language" aria-label="Language"><option value="en">🇬🇧 English</option><option value="uz" selected>🇺🇿 O‘zbekcha</option><option value="ru">🇷🇺 Русский</option></select>
+<h2 id="modeLabel">O‘YIN TURINI TANLANG</h2>
+<div class="row" style="margin:8px 0"><button id="botMode" class="selected">🤖 BOT BILAN</button><button id="twoMode">👥 2 O‘YINCHI</button></div>
+<div id="difficulty">
+<h2 id="difficultyLabel">QIYINLIK DARAJASI</h2>
+<div class="modes"><button data-level="easy">EASY</button><button data-level="medium" class="selected">MEDIUM</button><button data-level="hard">HARD</button></div>
 </div>
-
-<div id="status">YOUR TURN — X</div>
-<div id="board"></div>
-
-<div class="stats" id="stats">
-  🏆 Wins: 0 | Draws: 0 | Losses: 0
-</div>
-
-<button class="action" onclick="restart()">↻ RESTART</button>
-
+<div id="status">Sizning navbatingiz — X</div>
+<div class="board-wrap"><div id="board"></div></div>
+<div id="stats">🏆 G‘alaba: 0 | 🤝 Durrang: 0 | Mag‘lubiyat: 0</div>
+<div class="actions"><button id="restart">↻ QAYTA BOSHLASH</button></div>
 <footer>CREATED BY MUHAMMAD RIZO</footer>
-
+</main>
 <script>
-const tg = window.Telegram?.WebApp;
-tg?.ready();
-tg?.expand();
-
-let board = Array(9).fill("");
-let mode = "medium";
-let ended = false;
-
-let scores = {wins:0, draws:0, losses:0};
-try {
-  scores = JSON.parse(localStorage.getItem("fmrScores")) || scores;
-} catch(e) {}
-
-const wins = [
- [0,1,2],[3,4,5],[6,7,8],
- [0,3,6],[1,4,7],[2,5,8],
- [0,4,8],[2,4,6]
-];
-
-function winner(b) {
- for (const line of wins) {
-  const [a,c,d] = line;
-  if (b[a] && b[a] === b[c] && b[c] === b[d])
-   return b[a];
- }
- return b.every(Boolean) ? "draw" : null;
-}
-
-function render() {
- const el = document.getElementById("board");
- el.innerHTML = "";
- board.forEach((v,i) => {
-  const btn = document.createElement("button");
-  btn.className = "cell";
-  btn.textContent = v === "X" ? "✕" : v === "O" ? "○" : "";
-  btn.disabled = !!v || ended;
-  btn.onclick = () => move(i);
-  el.appendChild(btn);
- });
- document.getElementById("stats").textContent =
- `🏆 Wins: ${scores.wins} | Draws: ${scores.draws} | Losses: ${scores.losses}`;
-}
-
-function setMode(m,btn) {
- mode = m;
- document.querySelectorAll(".modes button")
- .forEach(b => b.classList.remove("selected"));
- btn.classList.add("selected");
- restart();
-}
-
-function move(i) {
- if (ended || board[i]) return;
- board[i] = "X";
- if (finish()) return;
- botMove();
- if (!finish()) {
-  document.getElementById("status").textContent = "YOUR TURN — X";
- }
- render();
-}
-
-function finish() {
- const result = winner(board);
- if (!result) return false;
- ended = true;
- if (result === "X") {
-  scores.wins++;
-  document.getElementById("status").textContent = "🏆 YOU WIN!";
- } else if (result === "O") {
-  scores.losses++;
-  document.getElementById("status").textContent = "BOT WINS!";
- } else {
-  scores.draws++;
-  document.getElementById("status").textContent = "🤝 DRAW!";
- }
- localStorage.setItem("fmrScores",JSON.stringify(scores));
- render();
- return true;
-}
-
-function bestMove(b) {
- let best = -Infinity, choice = -1;
- for (let i=0;i<9;i++) {
-  if (!b[i]) {
-   b[i] = "O";
-   const score = minimax(b,0,false);
-   b[i] = "";
-   if (score > best) { best=score; choice=i; }
-  }
- }
- return choice;
-}
-
-function minimax(b,depth,isMax) {
- const r = winner(b);
- if (r === "O") return 10-depth;
- if (r === "X") return depth-10;
- if (r === "draw") return 0;
-
- let best = isMax ? -Infinity : Infinity;
- for (let i=0;i<9;i++) {
-  if (!b[i]) {
-   b[i] = isMax ? "O" : "X";
-   const score = minimax(b,depth+1,!isMax);
-   b[i] = "";
-   best = isMax ? Math.max(best,score) : Math.min(best,score);
-  }
- }
- return best;
-}
-
-function botMove() {
- const free = board.map((v,i)=>v ? -1 : i).filter(i=>i>=0);
- if (!free.length) return;
-
- let choice;
- if (mode === "easy") {
-  choice = free[Math.floor(Math.random()*free.length)];
- } else if (mode === "medium") {
-  choice = bestMove(board);
-  if (Math.random() < 0.35)
-   choice = free[Math.floor(Math.random()*free.length)];
- } else {
-  choice = bestMove(board);
- }
- board[choice] = "O";
-}
-
-function restart() {
- board = Array(9).fill("");
- ended = false;
- document.getElementById("status").textContent = "YOUR TURN — X";
- render();
-}
-
-render();
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const words={
+uz:{country:"DAVLATNI TANLANG",language:"TILNI TANLANG",mode:"O‘YIN TURINI TANLANG",bot:"🤖 BOT BILAN",two:"👥 2 O‘YINCHI",difficulty:"QIYINLIK DARAJASI",turnX:"Sizning navbatingiz — X",turnO:"O‘yinchi O navbati",botTurn:"Bot o‘ylayapti…",youWin:"🏆 SIZ YUTDINGIZ!",botWin:"BOT YUTDI!",p2Win:"🏆 O‘YINCHI {p} YUTDI!",draw:"🤝 DURRANG!",restart:"↻ QAYTA BOSHLASH",wins:"G‘alaba",draws:"Durrang",losses:"Mag‘lubiyat"},
+en:{country:"CHOOSE YOUR COUNTRY",language:"CHOOSE LANGUAGE",mode:"CHOOSE GAME MODE",bot:"🤖 VS BOT",two:"👥 2 PLAYERS",difficulty:"DIFFICULTY",turnX:"YOUR TURN — X",turnO:"PLAYER O'S TURN",botTurn:"Bot is thinking…",youWin:"🏆 YOU WIN!",botWin:"BOT WINS!",p2Win:"🏆 PLAYER {p} WINS!",draw:"🤝 DRAW!",restart:"↻ RESTART",wins:"Wins",draws:"Draws",losses:"Losses"},
+ru:{country:"ВЫБЕРИТЕ СТРАНУ",language:"ВЫБЕРИТЕ ЯЗЫК",mode:"ВЫБЕРИТЕ РЕЖИМ ИГРЫ",bot:"🤖 ПРОТИВ БОТА",two:"👥 2 ИГРОКА",difficulty:"СЛОЖНОСТЬ",turnX:"ВАШ ХОД — X",turnO:"ХОД ИГРОКА O",botTurn:"Бот думает…",youWin:"🏆 ВЫ ПОБЕДИЛИ!",botWin:"БОТ ПОБЕДИЛ!",p2Win:"🏆 ПОБЕДИЛ ИГРОК {p}!",draw:"🤝 НИЧЬЯ!",restart:"↻ ЗАНОВО",wins:"Победы",draws:"Ничьи",losses:"Поражения"}};
+let lang="uz",mode="medium",gameMode="bot",board=Array(9).fill(""),ended=false,scores={wins:0,draws:0,losses:0};
+try{scores=JSON.parse(localStorage.getItem("fmr2Scores"))||scores}catch(e){}
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const $=id=>document.getElementById(id),t=key=>words[lang][key];
+function winner(b){for(const [a,c,d] of lines)if(b[a]&&b[a]===b[c]&&b[c]===b[d])return b[a];return b.every(Boolean)?"draw":null}
+function render(){const el=$("board");el.innerHTML="";board.forEach((v,i)=>{const b=document.createElement("button");b.className="cell "+(v?v.toLowerCase():"");b.textContent=v==="X"?"✕":v==="O"?"○":"";b.disabled=!!v||ended;b.setAttribute("aria-label","Cell "+(i+1));b.onclick=()=>play(i);el.appendChild(b)});$("stats").textContent=`🏆 ${t("wins")}: ${scores.wins} | 🤝 ${t("draws")}: ${scores.draws} | ${t("losses")}: ${scores.losses}`}
+function status(key){$("status").textContent=t(key)}
+function finish(){const r=winner(board);if(!r)return false;ended=true;if(r==="draw"){scores.draws++;status("draw")}else if(gameMode==="two"){status("p2Win".replace("{p}",r==="X"?"X":"O"));if(r==="X")scores.wins++;else scores.losses++}else if(r==="X"){scores.wins++;status("youWin")}else{scores.losses++;status("botWin")}try{localStorage.setItem("fmr2Scores",JSON.stringify(scores))}catch(e){}render();return true}
+function minimax(b,depth,max){const r=winner(b);if(r==="O")return 10-depth;if(r==="X")return depth-10;if(r==="draw")return 0;let best=max?-Infinity:Infinity;for(let i=0;i<9;i++)if(!b[i]){b[i]=max?"O":"X";const s=minimax(b,depth+1,!max);b[i]="";best=max?Math.max(best,s):Math.min(best,s)}return best}
+function bestMove(){let best=-Infinity,choice=-1;for(let i=0;i<9;i++)if(!board[i]){board[i]="O";const s=minimax(board,0,false);board[i]="";if(s>best){best=s;choice=i}}return choice}
+function botMove(){const free=board.map((v,i)=>v?-1:i).filter(i=>i>=0);if(!free.length)return;let choice;if(mode==="easy"){choice=free[Math.floor(Math.random()*free.length)]}else if(mode==="medium"){choice=Math.random()<.58?bestMove():free[Math.floor(Math.random()*free.length)]}else choice=bestMove();board[choice]="O"}
+function play(i){if(ended||board[i])return;board[i]="X";render();if(finish())return;if(gameMode==="two"){status("turnO");render();return}status("botTurn");render();setTimeout(()=>{if(ended)return;botMove();if(!finish()){status("turnX");render()}},180)}
+function restart(){board=Array(9).fill("");ended=false;status("turnX");render()}
+function setLanguage(){lang=$("language").value;$("countryLabel").textContent=t("country");$("languageLabel").textContent=t("language");$("modeLabel").textContent=t("mode");$("botMode").textContent=t("bot");$("twoMode").textContent=t("two");$("difficultyLabel").textContent=t("difficulty");$("restart").textContent=t("restart");$("difficulty").classList.toggle("hidden",gameMode==="two");restart()}
+$("language").addEventListener("change",setLanguage);
+$("country").addEventListener("change",e=>{try{localStorage.setItem("fmr2Country",e.target.value)}catch(err){}});
+try{const saved=localStorage.getItem("fmr2Country");if(saved)$("country").value=saved}catch(e){}
+$("botMode").onclick=()=>{gameMode="bot";$("botMode").classList.add("selected");$("twoMode").classList.remove("selected");$("difficulty").classList.remove("hidden");restart()};
+$("twoMode").onclick=()=>{gameMode="two";$("twoMode").classList.add("selected");$("botMode").classList.remove("selected");$("difficulty").classList.add("hidden");restart()};
+document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{mode=b.dataset.level;document.querySelectorAll("[data-level]").forEach(x=>x.classList.toggle("selected",x===b));restart()});
+$("restart").onclick=restart;
+render();setLanguage();setTimeout(()=>{$("loading").style.opacity="0";setTimeout(()=>$("loading").remove(),260)},500);
 </script>
-</body>
-</html>
+</body></html>
